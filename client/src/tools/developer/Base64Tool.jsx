@@ -5,7 +5,10 @@ import FileDrop from '../../components/FileDrop.jsx';
 const toB64 = (str) => {
   const bytes = new TextEncoder().encode(str);
   let bin = '';
-  bytes.forEach((b) => { bin += String.fromCharCode(b); });
+  const chunkSize = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunkSize) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+  }
   return btoa(bin);
 };
 const fromB64 = (b64) => {
@@ -24,7 +27,8 @@ export default function Base64Tool() {
   };
   const readImage = ([file]) => {
     const r = new FileReader();
-    r.onload = () => { setOutput(r.result); setError(''); };
+    r.onload = () => { setOutput(String(r.result)); setError(''); };
+    r.onerror = () => { setOutput(''); setError('Could not read that image. Please try another file.'); };
     r.readAsDataURL(file);
   };
 

@@ -21,8 +21,8 @@ function Hero() {
         <div>
           <h1>Every small file task, one fast place.</h1>
           <p className="hero-lead">
-            Compress an image, merge a PDF, format JSON or make a QR code. No sign-up, no uploads,
-            no hunting through search results.
+            Compress an image, clean up text, format JSON or make a QR code. No sign-up, no uploads,
+            and no hunting through search results.
           </p>
 
           <form className="finder" onSubmit={submit} role="search">
@@ -70,7 +70,7 @@ function Benefits() {
   const items = [
     { icon: Lock, title: 'Private by design', text: 'Files are processed in your browser. Nothing is uploaded to a server.' },
     { icon: Zap, title: 'Instant results', text: 'No queues and no waiting for an upload or download to finish.' },
-    { icon: UserX, title: 'No account needed', text: 'Open a tool and use it. No sign-up, no limits on daily use.' },
+    { icon: UserX, title: 'No account needed', text: 'Open a tool and get started right away. No sign-up required.' },
   ];
   return (
     <section className="wrap promise">

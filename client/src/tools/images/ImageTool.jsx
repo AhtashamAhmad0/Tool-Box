@@ -26,8 +26,8 @@ export default function ImageTool({ mode }) {
       try {
         const img = await loadImage(file);
         let w = img.naturalWidth, h = img.naturalHeight;
-        const mw = Number(maxWidth);
-        if (mw > 0 && mw < w) { h = Math.round((h * mw) / w); w = mw; }
+        const mw = Math.floor(Number(maxWidth));
+        if (Number.isFinite(mw) && mw > 0 && mw < w) { h = Math.max(1, Math.round((h * mw) / w)); w = mw; }
         const target = format === 'original' ? (EXT[file.type] ? file.type : 'image/jpeg') : format;
         const canvas = document.createElement('canvas');
         canvas.width = w; canvas.height = h;
@@ -68,7 +68,7 @@ export default function ImageTool({ mode }) {
           <input type="range" min="10" max="100" value={quality} onChange={(e) => setQuality(+e.target.value)} />
         </label>
         <label className="lbl">Max width in pixels (optional)
-          <input className="field" type="number" min="1" value={maxWidth} placeholder="Original size" onChange={(e) => setMaxWidth(e.target.value)} />
+          <input className="field" type="number" min="1" step="1" value={maxWidth} placeholder="Original size" onChange={(e) => setMaxWidth(e.target.value)} />
         </label>
       </div>
 
@@ -97,7 +97,7 @@ export default function ImageTool({ mode }) {
           </div>
         ))}
       </div>
-      <p className="note">PNG ignores the quality setting. Files are processed on your device and are never uploaded. HEIC photos are not supported by most browsers.</p>
+      <p className="note">PNG ignores the quality setting. Files stay on your device. Animated GIFs are flattened to one frame; HEIC support depends on your browser.</p>
     </div>
   );
 }

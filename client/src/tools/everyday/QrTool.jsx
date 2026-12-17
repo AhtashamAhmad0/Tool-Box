@@ -12,15 +12,25 @@ export default function QrTool() {
 
   useEffect(() => {
     if (!text) { setPng(''); setError(''); return; }
+    let cancelled = false;
+    setPng('');
     QRCode.toDataURL(text, { width: size, margin: 2, errorCorrectionLevel: level })
-      .then((u) => { setPng(u); setError(''); })
-      .catch(() => { setPng(''); setError('That text is too long for a QR code.'); });
+      .then((u) => { if (!cancelled) { setPng(u); setError(''); } })
+      .catch(() => { if (!cancelled) { setPng(''); setError('That text is too long for a QR code.'); } });
+    return () => { cancelled = true; };
   }, [text, size, level]);
 
-  const savePng = async () => downloadBlob(await (await fetch(png)).blob(), 'qr-code.png');
+  const savePng = async () => {
+    try { downloadBlob(await (await fetch(png)).blob(), 'qr-code.png'); }
+    catch { setError('Could not download the PNG. Please try again.'); }
+  };
   const saveSvg = async () => {
-    const svg = await QRCode.toString(text, { type: 'svg', margin: 2, errorCorrectionLevel: level });
-    downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), 'qr-code.svg');
+    try {
+      const svg = await QRCode.toString(text, { type: 'svg', margin: 2, errorCorrectionLevel: level });
+      downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), 'qr-code.svg');
+    } catch {
+      setError('Could not create the SVG. Please try again.');
+    }
   };
 
   return (

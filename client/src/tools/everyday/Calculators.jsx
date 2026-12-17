@@ -20,16 +20,19 @@ function Percentage() {
 
 function Emi() {
   const [p, setP] = useState('500000'); const [r, setR] = useState('12'); const [m, setM] = useState('24');
-  const P = parseFloat(p), n = parseInt(m, 10), i = parseFloat(r) / 1200;
+  const P = Number(p), n = Number(m), rate = Number(r), i = rate / 1200;
   let body = null;
-  if (P > 0 && n > 0 && i >= 0) {
-    const emi = i === 0 ? P / n : (P * i * (1 + i) ** n) / ((1 + i) ** n - 1);
-    body = `Monthly payment  ${fmt(emi)}\nTotal paid       ${fmt(emi * n)}\nTotal interest   ${fmt(emi * n - P)}`;
+  if (Number.isFinite(P) && P > 0 && Number.isInteger(n) && n > 0 && Number.isFinite(rate) && rate >= 0) {
+    const emi = i === 0 ? P / n : (P * i) / (1 - (1 + i) ** -n);
+    const total = emi * n;
+    body = Number.isFinite(emi) && Number.isFinite(total)
+      ? `Monthly payment  ${fmt(emi)}\nTotal paid       ${fmt(total)}\nTotal interest   ${fmt(total - P)}`
+      : 'These values are too large to calculate. Try smaller values.';
   }
   return (
     <section>
       <h3 className="sub">Loan EMI</h3>
-      <div className="opts"><Num label="Loan amount" value={p} set={setP} /><Num label="Yearly interest rate (%)" value={r} set={setR} step="0.1" /><Num label="Months" value={m} set={setM} /></div>
+      <div className="opts"><Num label="Loan amount" value={p} set={setP} min="0.01" step="any" /><Num label="Yearly interest rate (%)" value={r} set={setR} min="0" step="any" /><Num label="Months" value={m} set={setM} min="1" step="1" /></div>
       {body && <div className="out">{body}</div>}
     </section>
   );
@@ -39,13 +42,18 @@ function Age() {
   const [dob, setDob] = useState('');
   let body = null;
   if (dob) {
-    const d = new Date(dob), t = new Date();
-    if (d > t) body = 'That date is in the future.';
+    const [year, month, date] = dob.split('-').map(Number);
+    const d = new Date(year, month - 1, date);
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (d > today) body = 'That date is in the future.';
     else {
-      let y = t.getFullYear() - d.getFullYear(), mo = t.getMonth() - d.getMonth(), day = t.getDate() - d.getDate();
-      if (day < 0) { mo--; day += new Date(t.getFullYear(), t.getMonth(), 0).getDate(); }
+      let y = today.getFullYear() - d.getFullYear(), mo = today.getMonth() - d.getMonth(), day = today.getDate() - d.getDate();
+      if (day < 0) { mo--; day += new Date(today.getFullYear(), today.getMonth(), 0).getDate(); }
       if (mo < 0) { y--; mo += 12; }
-      body = `${y} years, ${mo} months, ${day} days\n${Math.floor((t - d) / 86400000).toLocaleString()} days in total`;
+      const totalDays = (Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) -
+        Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000;
+      body = `${y} years, ${mo} months, ${day} days\n${totalDays.toLocaleString()} days in total`;
     }
   }
   return (
@@ -63,7 +71,9 @@ function Bmi() {
   let body = null;
   if (kg > 0 && cm > 0) {
     const bmi = kg / (cm / 100) ** 2;
-    body = `BMI ${bmi.toFixed(1)}: ${bmi < 18.5 ? 'underweight' : bmi < 25 ? 'healthy range' : bmi < 30 ? 'overweight' : 'obese'}`;
+    if (Number.isFinite(bmi)) {
+      body = `BMI ${bmi.toFixed(1)}: ${bmi < 18.5 ? 'underweight' : bmi < 25 ? 'healthy range' : bmi < 30 ? 'overweight' : 'obese'}`;
+    }
   }
   return (
     <section>

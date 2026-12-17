@@ -4,7 +4,7 @@ const UNITS = {
   Length: { metre: 1, kilometre: 1000, centimetre: 0.01, millimetre: 0.001, mile: 1609.344, yard: 0.9144, foot: 0.3048, inch: 0.0254 },
   Weight: { kilogram: 1, gram: 0.001, milligram: 1e-6, pound: 0.45359237, ounce: 0.028349523, tonne: 1000 },
   Volume: { litre: 1, millilitre: 0.001, 'US gallon': 3.785411784, 'US cup': 0.2365882365, 'US fl oz': 0.0295735296 },
-  Speed: { 'm/s': 1, 'km/h': 0.2777778, mph: 0.44704, knot: 0.5144444 },
+  Speed: { 'm/s': 1, 'km/h': 1 / 3.6, mph: 0.44704, knot: 1852 / 3600 },
   Area: { 'm²': 1, 'km²': 1e6, hectare: 1e4, acre: 4046.8564224, 'ft²': 0.09290304 },
   Data: { byte: 1, KB: 1024, MB: 1048576, GB: 1073741824, TB: 1099511627776 },
   Temperature: { '°C': 1, '°F': 1, K: 1 },
